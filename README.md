@@ -1,4 +1,4 @@
-# 🛡️ Bitrix Security Scanner v2.0
+# 🛡️ Bitrix Security Scanner v2.1
 
 Комплексный сканер уязвимостей для 1C-Bitrix CMS.
 
@@ -11,6 +11,7 @@
 - **⚡ XSS** - Reflected XSS в компонентах
 - **🔄 Open Redirect** - редиректы на внешние сайты
 - **📊 JSON отчёты** - для интеграции в CI/CD
+- **🎯 Exploit Mode (NEW)** - read-only эксплуатация найденных уязвимостей
 
 ## 🚀 Установка
 
@@ -51,6 +52,28 @@ python bitrix_scanner.py -t https://example.com -o report.json
 ```bash
 python bitrix_scanner.py -t https://example.com --proxy http://127.0.0.1:8080
 ```
+
+### 🎯 Режим эксплуатации (read-only)
+
+```bash
+python bitrix_scanner.py -t https://example.com --exploit
+```
+
+**Что делает `--exploit`:**
+- Сканирует внутреннюю сеть через SSRF (127.0.0.1, 192.168.x.x, 10.x.x.x)
+- Проверяет доступ к Cloud Metadata (AWS/GCP/Azure)
+- Пробует читать локальные файлы (/etc/passwd)
+- Извлекает информацию из открытых админ-консолей
+
+**⚠️ Не делает:**
+- Не загружает файлы (web shells)
+- Не модифицирует данные
+- Не создаёт пользователей
+- Не оставляет persistence
+
+**Что чистить после:**
+- Только логи HTTP-запросов на сервере
+- Bitrix event log (b_event_log)
 
 ## 📋 Модули
 
