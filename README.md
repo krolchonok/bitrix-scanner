@@ -1,162 +1,108 @@
-# 🔒 Bitrix Ultimate Scanner
+# 🛡️ Bitrix Security Scanner v2.0
 
-**Комплексный сканер уязвимостей для 1C-Bitrix CMS**
-
-> ⚠️ **ТОЛЬКО ДЛЯ ЛЕГАЛЬНОГО ИСПОЛЬЗОВАНИЯ С РАЗРЕШЕНИЯ ВЛАДЕЛЬЦА СИСТЕМЫ**
-
-## 📋 Описание
-
-Bitrix Ultimate Scanner — объединённый инструмент для тестирования безопасности сайтов на 1C-Bitrix, созданный путём анализа и интеграции лучших практик из открытых проектов:
-
-| Источник | Звёзды | Что взято |
-|----------|--------|-----------|
-| [k1rurk/check_bitrix](https://github.com/k1rurk/check_bitrix) | 102★ | Основа сканирования, SSRF, XSS, RCE векторы |
-| [V3kt0r39/creepytrix](https://github.com/V3kt0r39/creepytrix) | 8★ | Модульная архитектура, SQLi, XXE, 1C интеграция |
-| [snk0752/quick-tricks](https://github.com/snk0752/quick-tricks) | 25★ | Логика проверок (портировано из Go) |
-| [mSnus/simple-virus-scanner](https://github.com/mSnus/simple-virus-scanner) | 38★ | Паттерны вирусов для CMS |
-| [cleverg0d/bitrix-nuclei-templates](https://github.com/cleverg0d/bitrix-nuclei-templates) | - | Шаблоны проверок, CVE |
-| [ErSilh0x/bitrixprobe](https://github.com/ErSilh0x/bitrixprobe) | - | Дополнительные проверки |
-
-### 🛡️ Безопасность
-
-**Удалены все вредоносные компоненты:**
-- ❌ Загрузка веб-шеллов
-- ❌ Автоматическая эксплуатация RCE
-- ❌ Reverse shell payloads
-- ❌ Деструктивные операции
-
-**Оставлена только детекция уязвимостей для отчётности.**
+Комплексный сканер уязвимостей для 1C-Bitrix CMS.
 
 ## ✨ Возможности
 
-### Модули сканирования
+- **🔐 Детекция административных консолей** - проверяет статус доступа (открыт/требует авторизации/заблокирован)
+- **💥 RCE векторы** - CVE-2022-27228, CVE-2023-1713 и другие
+- **🌐 SSRF** - URL Preview, HTML Editor
+- **📄 Чувствительные файлы** - конфиги, бэкапы, .git, логи
+- **⚡ XSS** - Reflected XSS в компонентах
+- **🔄 Open Redirect** - редиректы на внешние сайты
+- **📊 JSON отчёты** - для интеграции в CI/CD
 
-| Модуль | Описание |
-|--------|----------|
-| `recon` | Версия Bitrix, административные панели, структура |
-| `info` | Утечки: конфиги, бэкапы, логи, .git, .env |
-| `xss` | Reflected XSS в компонентах Bitrix |
-| `ssrf` | Server-Side Request Forgery (требует OOB сервер) |
-| `sqli` | SQL Injection detection |
-| `redirect` | Open Redirect уязвимости |
-| `rce` | Обнаружение RCE векторов (CVE-2022-27228, CVE-2023-1713) |
-| `1c` | Безопасность интеграции с 1С |
-| `auth` | Проверка аутентификации и регистрации |
-
-### Ключевые особенности
-
-- 🔄 Многопоточность для быстрого сканирования
-- 📊 JSON отчёты для интеграции с CI/CD
-- 🌐 Поддержка прокси (Burp Suite, OWASP ZAP)
-- 🎨 Цветной вывод в терминале
-- 🔗 OOB (Out-of-Band) тестирование для SSRF
-
-## 📦 Установка
+## 🚀 Установка
 
 ```bash
-# Клонировать
-git clone <repo>
+git clone https://github.com/krolchonok/bitrix-scanner.git
 cd bitrix-scanner
-
-# Установить зависимости
 pip install -r requirements.txt
-
-# Проверить
-python bitrix_ultimate_scanner.py --help
 ```
 
-## 🎮 Использование
+## 📖 Использование
 
-### Базовое сканирование
+### Полное сканирование
 
 ```bash
-# Полное сканирование
-python bitrix_ultimate_scanner.py -t https://example.com
-
-# Сохранить отчёт в JSON
-python bitrix_ultimate_scanner.py -t https://example.com -o report.json
+python bitrix_scanner.py -t https://example.com
 ```
 
-### Выборочные модули
+### Только проверка админки
 
 ```bash
-# Только разведка и утечки информации
-python bitrix_ultimate_scanner.py -t https://example.com -m recon info
-
-# Только XSS и SQL Injection
-python bitrix_ultimate_scanner.py -t https://example.com -m xss sqli
+python bitrix_scanner.py -t https://example.com -m admin
 ```
 
-### SSRF тестирование
+### С OOB сервером для SSRF
 
 ```bash
-# С Burp Collaborator или interactsh
-python bitrix_ultimate_scanner.py -t https://example.com --oob https://your-oob-server.com
+python bitrix_scanner.py -t https://example.com --oob https://your-burp-collaborator.com
+```
+
+### Сохранение отчёта
+
+```bash
+python bitrix_scanner.py -t https://example.com -o report.json
 ```
 
 ### Через прокси
 
 ```bash
-# Для анализа в Burp Suite
-python bitrix_ultimate_scanner.py -t https://example.com --proxy http://127.0.0.1:8080
+python bitrix_scanner.py -t https://example.com --proxy http://127.0.0.1:8080
 ```
 
-## 📁 Структура проекта
+## 📋 Модули
+
+| Модуль | Описание |
+|--------|----------|
+| `version` | Определение версии Bitrix |
+| `admin` | Проверка административных консолей |
+| `rce` | RCE векторы (vote, html_editor, upload) |
+| `ssrf` | SSRF уязвимости |
+| `files` | Чувствительные файлы |
+| `xss` | XSS уязвимости |
+| `redirect` | Open Redirect |
+
+## 📊 Пример вывода
 
 ```
-bitrix-scanner/
-├── bitrix_ultimate_scanner.py  # Основной сканер
-├── requirements.txt            # Зависимости
-├── README.md                   # Документация
-│
-├── check_bitrix/              # Оригинал k1rurk/check_bitrix
-├── creepytrix/                # Оригинал V3kt0r39/creepytrix
-├── quick-tricks/              # Оригинал snk0752/quick-tricks
-├── simple-virus-scanner/      # Оригинал mSnus/simple-virus-scanner
-├── bitrixprobe/               # Оригинал ErSilh0x/bitrixprobe
-├── bitrix-nuclei-templates/   # Nuclei шаблоны
-├── BitrixMassScanner/         # Массовый сканер
-└── HVS-Bitrix/                # HVS инструмент
+============================================================
+ADMIN CONSOLES / АДМИНИСТРАТИВНЫЕ КОНСОЛИ
+============================================================
+
+Эндпоинт                                                Статус       HTTP  Критичность
+------------------------------------------------------------------------------------------
+bitrix/admin/php_command_line.php                       ✅ AUTH      302   CRITICAL
+bitrix/admin/index.php                                  ✅ AUTH      302   HIGH
+bitrix/admin/fileman_admin.php                          🔒 BLOCKED   403   CRITICAL
+bitrix/tools/vote/uf.php                                ⚪ N/A       404   CRITICAL
+------------------------------------------------------------------------------------------
+
+Итого:
+  ✅ Требует авторизации: 12
+  🔒 Заблокировано: 3
 ```
 
-## 📊 Пример отчёта
+## 🔴 Статусы доступа
 
-```json
-{
-  "target": "https://example.com/",
-  "bitrix_version": "22.0.300",
-  "total_findings": 5,
-  "findings_by_severity": {
-    "critical": 1,
-    "high": 2,
-    "medium": 1,
-    "low": 1,
-    "info": 0
-  },
-  "findings": [
-    {
-      "title": "Information Disclosure: Database Connection",
-      "severity": "CRITICAL",
-      "url": "https://example.com/bitrix/php_interface/dbconn.php",
-      "description": "Database credentials exposed",
-      "recommendation": "Удалить или закрыть доступ к файлу"
-    }
-  ]
-}
-```
-
-## 🔍 Известные CVE для Bitrix
-
-| CVE | Описание | Модуль |
-|-----|----------|--------|
-| CVE-2022-27228 | RCE via vote/uf.php Object Injection | `rce` |
-| CVE-2023-1713 | RCE via Insecure Temp File Creation | `rce` |
-| CVE-2022-43959 | Various vulnerabilities | `info` |
-
-## ⚖️ Лицензия
-
-MIT License
+| Статус | Значение | Действие |
+|--------|----------|----------|
+| 🔴 OPEN | Доступен без авторизации | **КРИТИЧНО! Закрыть немедленно!** |
+| ✅ AUTH | Редирект на авторизацию | Норма |
+| 🔒 BLOCKED | 403 Forbidden | Хорошо защищён |
+| ⚪ N/A | 404 Not Found | Файл отсутствует |
 
 ## ⚠️ Disclaimer
 
-Данный инструмент предназначен **исключительно для легального тестирования безопасности** с письменного разрешения владельца системы. Автор не несёт ответственности за неправомерное использование.
+Только для легального тестирования с разрешения владельца системы!
+
+## 📜 License
+
+MIT
+
+## 🔗 Ссылки
+
+- [1C-Bitrix Security](https://www.bitrix24.com/security/)
+- [CVE-2022-27228](https://nvd.nist.gov/vuln/detail/CVE-2022-27228)
+- [CVE-2023-1713](https://nvd.nist.gov/vuln/detail/CVE-2023-1713)
